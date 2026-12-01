@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dist-node/
+*.tsbuildinfo
+.env
+*.local
+.DS_Store
+*.log
+coverage/
+.vite/
+
+# Runtime-generated media / uploads (served at /uploads, not source)
+uploads/
+
+# Local Claude Code config and ad-hoc screenshots (not source)
+.claude/
+/screenshots/
+
+# The assistants' evaluation writes its result where it runs (server/scripts/assistant-eval.ts)
+assistant-eval-*.json

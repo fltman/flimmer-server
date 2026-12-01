@@ -1,0 +1,66 @@
+# The Flimmer server's image for production: compose.production.yml, docs/SERVER-SETUP.md.
+# Development has its own (server/Dockerfile, with docker-compose.yml).
+#
+# Every base image is pinned by its registry digest (the index digest, one for every platform):
+#   - NODE_IMAGE: Node.js 26.13.1, the official image. Only its node and npm are taken. Its index
+#     digest was read 2026-11-20 with docker buildx imagetools inspect (metadata only); linux/arm64
+#     sha256:f97629c56128784f159ec8259ff5a85afe01064e6aa91adb1d54428bb6cce9d7, 86146461 bytes
+#     compressed. The app's register (requirements.json, "node") has the same.
+#   - BASE_IMAGE: Ubuntu 26.04 LTS, where the server runs, for its ffmpeg 8.0.1 (Flimmer needs
+#     8.0 or later; Debian 13, under the Node image, has 7.1.5). Read on hub.docker.com 2026-11-19.
+#
+# What a build fetches: the two images; Ubuntu's package lists, and ffmpeg with its dependencies
+# (apt, from Ubuntu's signed archive: archive.ubuntu.com for resolute, -updates and -backports,
+# security.ubuntu.com for resolute-security, on arm64 as well, as a trial build saw); the server's npm packages (npm ci, checked against
+# server/package-lock.json), with the prebuilt binaries that canvas and bcrypt fetch when they
+# are installed (checked after npm ci against our own sums; sharp's come as npm packages, which
+# the lock file checks). Nothing is fetched when the image runs.
+ARG NODE_IMAGE=node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+ARG BASE_IMAGE=ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
+
+FROM ${NODE_IMAGE} AS node
+
+FROM ${BASE_IMAGE} AS base
+# ffmpeg 8 or later, or no image.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && ffmpeg -hide_banner -version | head -1 | grep -E '^ffmpeg version [^0-7]'
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && test "$(node --version)" = v26.13.1
+# npm asks the registry nothing it does not need: no version check, no audit, no funding notes.
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false
+
+# Built with the dev dependencies (TypeScript); the scripts a server runs (db:migrate,
+# user:create, media:check, secrets:encrypt, purge:*) are built to dist/cli with the rest, so
+# the image keeps the production dependencies only: what `npm ci --omit=dev` gives.
+FROM base AS build
+WORKDIR /app
+COPY shared/ shared/
+COPY server/package.json server/package-lock.json server/
+RUN cd server && npm ci
+# The prebuilt binaries of bcrypt and canvas, which npm ci's install scripts fetch and the lock
+# file does not cover, against fixed sha256 sums: our own observation of a trial build, not
+# published by the sources; a sum that differs, or a platform without sums (linux/amd64 is not
+# read yet), stops the build here (scripts/check-native-sums.sh).
+COPY server/scripts/check-native-sums.sh server/scripts/
+RUN sh server/scripts/check-native-sums.sh server/node_modules "$(dpkg --print-architecture)"
+COPY server/ server/
+RUN cd server && npm run build && npm prune --omit=dev
+
+FROM base
+RUN useradd --system --uid 10001 --user-group --home-dir /app --shell /usr/sbin/nologin flimmer
+WORKDIR /app/server
+COPY --from=build /app/server/package.json ./package.json
+COPY --from=build /app/server/migrations ./migrations
+COPY --from=build /app/server/dist ./dist
+COPY --from=build /app/server/node_modules ./node_modules
+# The uploads folder belongs to the server's own user; a new volume takes it over.
+RUN mkdir uploads && chown flimmer:flimmer uploads \
+ && node -e "require('bcrypt'); require('canvas'); require('sharp'); console.log('native ok')"
+USER flimmer
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3001
+EXPOSE 3001
+CMD ["node", "dist/index.js"]

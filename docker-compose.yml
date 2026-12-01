@@ -1,0 +1,53 @@
+# Local development setup.
+#
+# The database credentials below (videoproducer / videoproducer_dev) are for LOCAL
+# DEVELOPMENT ONLY. Do not expose this port or reuse this password on a server reachable
+# from the internet: with NODE_ENV=production the server refuses to start with it. A server
+# that others reach uses compose.production.yml (docs/SERVER-SETUP.md).
+#
+# Quick start: `docker compose up -d postgres`, then run the server on the host (README.md).
+# The server stores media on local disk (server/uploads) and uses neither Redis nor S3/MinIO.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: videoproducer
+      POSTGRES_PASSWORD: videoproducer_dev
+      POSTGRES_DB: videoproducer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U videoproducer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Optional: the server in a development container, with the source mounted and watched.
+  # Not needed for the quick start, which runs the server on the host.
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "3001:3001"
+    # Secrets (JWT_SECRET, JWT_REFRESH_SECRET, SMTP, AI keys) come from .env;
+    # copy .env.example to .env first. The values under `environment` override
+    # .env so the container reaches the database service.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://videoproducer:videoproducer_dev@postgres:5432/videoproducer
+      PORT: 3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./server/src:/app/server/src
+      - ./shared:/app/shared
+
+volumes:
+  postgres_data:

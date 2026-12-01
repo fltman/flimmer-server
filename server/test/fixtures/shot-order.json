@@ -1,0 +1,103 @@
+{
+  "about": "The one shot order: sortOrder, then the name (NFC) by Unicode code point, then the id. The same file is in the server (server/test/fixtures/shot-order.json) and in the app (Packages/SparkKit/Tests/SparkKitTests/Fixtures/shot-order.json); both test their sort against `expected`.",
+  "shots": [
+    {
+      "id": "id-07",
+      "name": "Shot 2",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-03",
+      "name": "Shot 10",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-11",
+      "name": "a",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-02",
+      "name": "B",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-09",
+      "name": "Å",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-05",
+      "name": "Z",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-12",
+      "name": "Éclair",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-01",
+      "name": "Éclair",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-06",
+      "name": "😀",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-10",
+      "name": "ﬁn",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-08",
+      "name": "",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-04",
+      "name": "Samma",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-00",
+      "name": "Samma",
+      "sortOrder": 0
+    },
+    {
+      "id": "id-13",
+      "name": "Sist men lägst",
+      "sortOrder": -1
+    },
+    {
+      "id": "id-14",
+      "name": "A",
+      "sortOrder": 2
+    },
+    {
+      "id": "id-15",
+      "name": "Ö",
+      "sortOrder": 1
+    }
+  ],
+  "expected": [
+    "id-13",
+    "id-08",
+    "id-02",
+    "id-00",
+    "id-04",
+    "id-03",
+    "id-07",
+    "id-05",
+    "id-11",
+    "id-09",
+    "id-01",
+    "id-12",
+    "id-10",
+    "id-06",
+    "id-15",
+    "id-14"
+  ]
+}

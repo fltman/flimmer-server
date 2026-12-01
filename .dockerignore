@@ -1,0 +1,10 @@
+# Keep local secrets, host-built dependencies and runtime data out of images.
+**/.env
+**/node_modules
+**/uploads
+.git
+# Built output and data that a build makes again or never needs.
+**/dist
+server/package-staging
+*.dump
+*.tgz

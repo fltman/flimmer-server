@@ -1,0 +1,21 @@
+# Caddy in front of a Flimmer server: compose.production.yml mounts this file, and on a Mac
+# Caddy reads it with the same variables set (docs/SERVER-SETUP.md). Edit .env, not this file:
+#   FLIMMER_DOMAIN    the server's name, e.g. flimmer.example.com (its A/AAAA record points here,
+#                     and 80 and 443 are open, for Let's Encrypt)
+#   FLIMMER_UPSTREAM  where the server listens: server:3001 in compose, 127.0.0.1:3001 on a Mac
+#   FLIMMER_TLS       empty for a real domain; "tls internal" for a name with no certificate to
+#                     be had (a trial, a studio network): Caddy's own authority, which the
+#                     clients must trust, and that is their user's choice, never the guide's
+# reverse_proxy passes WebSockets (live editing, events) on as they are, and sets
+# X-Forwarded-For to the client's address itself (a header the client sent is not believed),
+# and X-Forwarded-Proto to https, which makes the media cookie Secure (TRUST_PROXY names Caddy).
+# There is no access log: a share link's token is part of its address.
+{
+	# Never put Caddy's local authority into this machine's trust store.
+	skip_install_trust
+}
+
+{$FLIMMER_DOMAIN} {
+	{$FLIMMER_TLS}
+	reverse_proxy {$FLIMMER_UPSTREAM:server:3001}
+}

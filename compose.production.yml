@@ -1,0 +1,108 @@
+# A Flimmer server in production: docs/SERVER-SETUP.md, "Setting up a Flimmer server".
+# docker-compose.yml beside it is for development only, with its development passwords.
+#
+#   docker compose -f compose.production.yml up -d
+#
+# - The three containers have a network of their own, FLIMMER_SUBNET.0/24, with Caddy at
+#   FLIMMER_SUBNET.10, the one address the server believes as its proxy (TRUST_PROXY).
+#   FLIMMER_SUBNET is the network's first three numbers, 172.29.89 unless .env says another:
+#   one variable, so the network, Caddy's address and TRUST_PROXY always agree. When another
+#   network on the machine overlaps 172.29.89.0/24, `up` stops with "Pool overlaps with other
+#   one on this address space": set FLIMMER_SUBNET in .env (docs/SERVER-SETUP.md, step 5).
+# - Every image is pinned by its registry digest. The server's image is built here from
+#   server/Dockerfile.production, whose base images are pinned the same way.
+# - Only Caddy publishes ports, 80 and 443. The database and the server publish none: they are
+#   reached on this file's own network, and only Caddy's address there is a trusted proxy.
+# - No Redis and no MinIO: the server uses neither.
+# - No password or secret is written here. They come from .env beside this file (made on this
+#   machine with openssl rand, mode 600, never printed: the guide says how), and compose refuses
+#   to start without them. The keys of providers, SMTP and the like go in the same .env.
+# - Kept apart from the database's backups: .env, and Caddy's data volume (its certificates'
+#   and its local authority's private keys).
+name: flimmer
+
+services:
+  postgres:
+    image: postgres:16.16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flimmer
+      POSTGRES_DB: flimmer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (docs/SERVER-SETUP.md)}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - flimmer
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flimmer -d flimmer"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile.production
+    restart: unless-stopped
+    env_file: .env
+    # These win over .env: the server in its container, on this file's network.
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3001"
+      DATABASE_URL: postgresql://flimmer:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${FLIMMER_DATABASE:-flimmer}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (docs/SERVER-SETUP.md)}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env (docs/SERVER-SETUP.md)}
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:?set SETTINGS_ENCRYPTION_KEY in .env (docs/SERVER-SETUP.md)}
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env, e.g. https://flimmer.example.com}
+      SERVER_ADMIN_EMAILS: ${SERVER_ADMIN_EMAILS:?set SERVER_ADMIN_EMAILS in .env}
+      REGISTRATION: closed
+      # The server's errors name compose's commands (a schema not migrated: `docker compose
+      # -f compose.production.yml run --rm server npm run db:migrate`), not `cd server`.
+      FLIMMER_DEPLOYMENT: compose
+      # Caddy's address on this network, and nobody else's (lib/trust-proxy.ts).
+      TRUST_PROXY: ${FLIMMER_SUBNET:-172.29.89}.10
+    volumes:
+      - uploads:/app/server/uploads
+    networks:
+      - flimmer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FLIMMER_DOMAIN: ${FLIMMER_DOMAIN:?set FLIMMER_DOMAIN in .env, e.g. flimmer.example.com}
+      FLIMMER_UPSTREAM: server:3001
+      FLIMMER_TLS: ${FLIMMER_TLS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      flimmer:
+        ipv4_address: ${FLIMMER_SUBNET:-172.29.89}.10
+    depends_on:
+      - server
+
+networks:
+  flimmer:
+    ipam:
+      config:
+        - subnet: ${FLIMMER_SUBNET:-172.29.89}.0/24
+
+volumes:
+  postgres_data:
+  uploads:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,74 @@
+{
+  "about": "Lane packing shared by the server (src/lib/audio-lanes.ts) and the native app (SparkKit TimelineLayout). The same file is in the app repository's Packages/SparkKit/Tests/SparkKitTests/Fixtures/audio-lanes.json; both test suites check every case, so the server's first tracks match the rows the app showed.",
+  "cases": [
+    {
+      "name": "overlapping clips get rows, a later clip reuses the first free row",
+      "timeline": { "sceneIds": ["sc1"], "shots": [] },
+      "clips": [
+        { "id": "a", "sceneId": "sc1", "timelineOffset": 0, "startTime": 0, "endTime": 5, "duration": 5, "createdAt": "2026-01-01T10:00:00.000Z" },
+        { "id": "b", "sceneId": "sc1", "timelineOffset": 2, "startTime": 0, "endTime": 4, "duration": 4, "createdAt": "2026-01-01T10:00:01.000Z" },
+        { "id": "c", "sceneId": "sc1", "timelineOffset": 6, "startTime": 0, "endTime": 2, "duration": 2, "createdAt": "2026-01-01T10:00:02.000Z" }
+      ],
+      "lanes": { "a": 0, "b": 1, "c": 0 },
+      "laneCount": 2
+    },
+    {
+      "name": "rows go by the order clips were added, not by position",
+      "timeline": { "sceneIds": ["sc1"], "shots": [] },
+      "clips": [
+        { "id": "late", "sceneId": "sc1", "timelineOffset": 0, "startTime": 0, "endTime": 20, "duration": 20, "createdAt": "2026-01-02T00:00:00.000Z" },
+        { "id": "early", "sceneId": "sc1", "timelineOffset": 10, "startTime": 0, "endTime": 2, "duration": 2, "createdAt": "2026-01-01T00:00:00.000Z" }
+      ],
+      "lanes": { "early": 0, "late": 1 },
+      "laneCount": 2
+    },
+    {
+      "name": "linked clips follow their shot (a shot without a length is 3 s)",
+      "timeline": { "sceneIds": ["sc1", "sc2"], "shots": [
+        { "id": "s1", "sceneId": "sc1", "duration": 2 },
+        { "id": "s2", "sceneId": "sc1", "duration": null },
+        { "id": "s3", "sceneId": "sc2", "duration": 4 }
+      ] },
+      "clips": [
+        { "id": "linked", "sceneId": "sc1", "linkedShotId": "s2", "clipRelativeOffset": 1, "timelineOffset": 99, "startTime": 0, "endTime": 2, "duration": 2, "createdAt": "2026-01-01T00:00:00.000Z" },
+        { "id": "free", "sceneId": "sc2", "timelineOffset": 3.5, "startTime": 0, "endTime": 1, "duration": 1, "createdAt": "2026-01-01T00:00:01.000Z" },
+        { "id": "onS3", "sceneId": "sc2", "linkedShotId": "s3", "clipRelativeOffset": 0, "timelineOffset": 0, "startTime": 0, "endTime": 1, "duration": 1, "createdAt": "2026-01-01T00:00:02.000Z" }
+      ],
+      "lanes": { "linked": 0, "free": 1, "onS3": 0 },
+      "laneCount": 2
+    },
+    {
+      "name": "trimmed length counts; endTime 0 means the whole file; touching clips share a row",
+      "timeline": { "sceneIds": ["sc1"], "shots": [] },
+      "clips": [
+        { "id": "t1", "sceneId": null, "timelineOffset": 0, "startTime": 1, "endTime": 3, "duration": 10, "createdAt": "2026-01-01T00:00:00.000Z" },
+        { "id": "t2", "sceneId": null, "timelineOffset": 2, "startTime": 0, "endTime": 0, "duration": 2, "createdAt": "2026-01-01T00:00:01.000Z" },
+        { "id": "t3", "sceneId": "sc1", "timelineOffset": 3.9, "startTime": 0, "endTime": 0, "duration": 1, "createdAt": "2026-01-01T00:00:02.000Z" }
+      ],
+      "lanes": { "t1": 0, "t2": 0, "t3": 1 },
+      "laneCount": 2
+    },
+    {
+      "name": "clips of another story's scenes and clips linked to shots elsewhere are not on this timeline",
+      "timeline": { "sceneIds": ["sc1"], "shots": [ { "id": "s1", "sceneId": "sc1", "duration": 5 } ] },
+      "clips": [
+        { "id": "here", "sceneId": "sc1", "timelineOffset": 0, "startTime": 0, "endTime": 5, "duration": 5, "createdAt": "2026-01-01T00:00:00.000Z" },
+        { "id": "otherStory", "sceneId": "scX", "timelineOffset": 0, "startTime": 0, "endTime": 5, "duration": 5, "createdAt": "2026-01-01T00:00:01.000Z" },
+        { "id": "linkedElsewhere", "sceneId": "sc1", "linkedShotId": "sX", "clipRelativeOffset": 0, "timelineOffset": 0, "startTime": 0, "endTime": 5, "duration": 5, "createdAt": "2026-01-01T00:00:02.000Z" },
+        { "id": "noScene", "sceneId": null, "timelineOffset": 1, "startTime": 0, "endTime": 1, "duration": 1, "createdAt": "2026-01-01T00:00:03.000Z" }
+      ],
+      "lanes": { "here": 0, "noScene": 1 },
+      "laneCount": 2
+    },
+    {
+      "name": "the same creation time falls back to timeline position",
+      "timeline": { "sceneIds": ["sc1"], "shots": [] },
+      "clips": [
+        { "id": "second", "sceneId": "sc1", "timelineOffset": 4, "startTime": 0, "endTime": 3, "duration": 3, "createdAt": "2026-01-01T00:00:00.000Z" },
+        { "id": "first", "sceneId": "sc1", "timelineOffset": 0, "startTime": 0, "endTime": 5, "duration": 5, "createdAt": "2026-01-01T00:00:00.000Z" }
+      ],
+      "lanes": { "first": 0, "second": 1 },
+      "laneCount": 2
+    }
+  ]
+}

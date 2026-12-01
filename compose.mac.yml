@@ -1,0 +1,9 @@
+# The Mac way with Docker Desktop (docs/SERVER-SETUP.md): only the database runs in Docker and the
+# server runs on the Mac itself, so the database is published on the Mac's loopback, and nowhere
+# else. Never on its own: always after compose.production.yml.
+#
+#   docker compose -f compose.production.yml -f compose.mac.yml up -d postgres
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"

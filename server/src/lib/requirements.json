@@ -1,0 +1,12 @@
+{
+  "byCode": {
+    "needs_ffmpeg": "ffmpeg",
+    "ffmpeg_missing": "ffmpeg",
+    "missing_encoder": "ffmpeg",
+    "comfyui_not_connected": "comfyui",
+    "model_unavailable": "ollama"
+  },
+  "localModels": {
+    "qwen3:8b": "ollama-qwen3-8b"
+  }
+}

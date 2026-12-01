@@ -1,0 +1,19 @@
+{
+  "about": "Which take is shown: the selected one, else the newest (highest version, then the greatest id). A clip chooses among its own takes; the only clip of a shot, when it has none of its own, among the shot's. The same file is in the server (server/test/fixtures/take-choice.json, planPicture) and in the app (Packages/SparkKit/Tests/SparkKitTests/Fixtures/take-choice.json, ClipLayout.segments). `expected` is the take id per segment, null for no picture.",
+  "cases": [
+    { "name": "no clips, one selected", "takes": [{ "id": "t1", "version": 1, "selected": false }, { "id": "t2", "version": 2, "selected": true }, { "id": "t3", "version": 3, "selected": false }], "clips": [], "expected": ["t2"] },
+    { "name": "no clips, none selected: the newest", "takes": [{ "id": "t2", "version": 2, "selected": false }, { "id": "t3", "version": 3, "selected": false }, { "id": "t1", "version": 1, "selected": false }], "clips": [], "expected": ["t3"] },
+    { "name": "no clips, none selected, equal versions: the greatest id", "takes": [{ "id": "tb", "version": 1, "selected": false }, { "id": "tc", "version": 1, "selected": false }, { "id": "ta", "version": 1, "selected": false }], "clips": [], "expected": ["tc"] },
+    { "name": "no clips, two selected: the newer of them", "takes": [{ "id": "t1", "version": 1, "selected": true }, { "id": "t2", "version": 2, "selected": true }, { "id": "t3", "version": 3, "selected": false }], "clips": [], "expected": ["t2"] },
+    { "name": "no takes at all", "takes": [], "clips": [], "expected": [null] },
+    { "name": "two clips, each its own choice", "takes": [], "clips": [
+      { "id": "c1", "sortOrder": 0, "takes": [{ "id": "a1", "version": 1, "selected": false }, { "id": "a2", "version": 2, "selected": false }] },
+      { "id": "c2", "sortOrder": 1, "takes": [{ "id": "b1", "version": 1, "selected": true }, { "id": "b2", "version": 2, "selected": false }] }], "expected": ["a2", "b1"] },
+    { "name": "two clips, one without takes: no picture there, the shot's loose takes are not used", "takes": [{ "id": "loose", "version": 9, "selected": true }], "clips": [
+      { "id": "c1", "sortOrder": 0, "takes": [] },
+      { "id": "c2", "sortOrder": 1, "takes": [{ "id": "b1", "version": 1, "selected": false }] }], "expected": [null, "b1"] },
+    { "name": "one clip without takes of its own: the shot's takes (no clip id)", "takes": [{ "id": "old1", "version": 1, "selected": false }, { "id": "old2", "version": 2, "selected": false }], "clips": [{ "id": "c1", "sortOrder": 0, "takes": [] }], "expected": ["old2"] },
+    { "name": "one clip without takes of its own: the shot's selected take", "takes": [{ "id": "old1", "version": 1, "selected": true }, { "id": "old2", "version": 2, "selected": false }], "clips": [{ "id": "c1", "sortOrder": 0, "takes": [] }], "expected": ["old1"] },
+    { "name": "one clip with takes of its own: those, not the shot's", "takes": [{ "id": "old9", "version": 9, "selected": true }], "clips": [{ "id": "c1", "sortOrder": 0, "takes": [{ "id": "own1", "version": 1, "selected": false }] }], "expected": ["own1"] }
+  ]
+}

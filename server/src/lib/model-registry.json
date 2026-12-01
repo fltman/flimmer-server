@@ -1,0 +1,363 @@
+{
+  "about": "THE register of Flimmer's AI services and models. Read by lib/model-registry.ts. A price is known only when it is the provider's own unit price, word for word, times a quantity the call itself fixes (seconds, a resolution's step, megapixels, characters, one picture or clip): {amount, currency: \"USD\", per, rule, source: {url, date, quote}} and how it is reckoned (roundUp, includedSeconds + extraPerSecond, upToSeconds + thenPerSecond, byAudio, byResolution with call and resolutionFromSize, referencePictures). rule is the provider's words for how it bills; quote the price word for word, byte for byte from the page's raw HTML as read on that day (for every known price, with the page's markup as it stands). A price reckoned from tokens, compute time or an estimate is unknown: price null, with priceUnknown {why, source}. A model whose provider publishes a price list (priceList) and has no price here gets the listed price with that list as its source and the day it was fetched. tried: the service or model has answered a real call from Flimmer, with the evidence; false where nothing in the history shows it.",
+  "services": [
+    {
+      "id": "fal",
+      "name": "fal.ai",
+      "env": ["FAL_KEY", "FAL_API_KEY"],
+      "uses": [
+        { "kind": "image", "key": "workspace", "tried": false },
+        { "kind": "video", "key": "workspace", "tried": true, "evidence": "a test library holds a video made at fal on 2026-03-26 whose asset still points at fal's address" },
+        { "kind": "upscale", "key": "workspace", "tried": false },
+        { "kind": "lipsync", "key": "workspace", "tried": false, "evidence": "the one lip-sync run in a test library (2026-04-08) used fal-ai/pixverse/lipsync, which is not one of the three models, and the route was rewritten on 2026-11-16" }
+      ],
+      "tried": true,
+      "terms": {
+        "summary": "What you generate is kept at fal at a public address until it expires; Flimmer asks for 24 hours and fetches the result at once. Pictures sent along are kept in fal's request history, 90 days by default. Lip sync uploads video and sound to fal's storage, private unless the workspace chose public upload, and deletes them after the job.",
+        "links": [
+          { "title": "Terms of Service", "url": "https://fal.ai/legal/terms-of-service" },
+          { "title": "Privacy Policy", "url": "https://fal.ai/legal/privacy-policy" }
+        ],
+        "source": "fal's Terms of Service and documentation, read 2026-11-16"
+      },
+      "priceList": "fal-api"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "env": ["OPENROUTER_API_KEY"],
+      "uses": [
+        { "kind": "image", "key": "workspace", "tried": true, "evidence": "a real generation with google/gemini-2.5-flash-image from the Mac app on 2026-11-13" },
+        { "kind": "text", "key": "workspace", "tried": true, "evidence": "tried for real on 2026-11-13: the Copilot read the screenplay and proposed two shots and a note (on the server's OpenRouter key)" }
+      ],
+      "tried": true,
+      "terms": null,
+      "priceList": "openrouter-api"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "env": ["OPENAI_API_KEY"],
+      "uses": [
+        { "kind": "image", "key": "workspace", "tried": false, "evidence": "built 2026-11-17 from OpenAI's Image API reference; never called" },
+        { "kind": "text", "key": "workspace", "tried": false, "evidence": "OpenAI: text only, not tried. No real text call to OpenAI from Flimmer is known" }
+      ],
+      "tried": false,
+      "terms": null,
+      "priceList": null
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "env": ["ELEVENLABS_API_KEY"],
+      "uses": [
+        { "kind": "voice", "key": "workspace", "tried": false, "evidence": "generated voices have only been tried with stand-ins" }
+      ],
+      "tried": false,
+      "terms": {
+        "summary": "Your rights to what is generated follow your ElevenLabs plan. A music prompt may not name artists, songs, albums or record labels.",
+        "links": [
+          { "title": "Terms of Service", "url": "https://elevenlabs.io/terms-of-use" }
+        ],
+        "source": "ElevenLabs' own billing documentation (read 2026-11-16) gives the link for the licence"
+      },
+      "priceList": null
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "env": ["ANTHROPIC_API_KEY"],
+      "uses": [ { "kind": "text", "key": "workspace", "tried": false } ],
+      "tried": false,
+      "terms": null,
+      "priceList": null
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "env": ["XAI_API_KEY"],
+      "uses": [ { "kind": "text", "key": "workspace", "tried": false } ],
+      "tried": false,
+      "terms": null,
+      "priceList": null
+    },
+    {
+      "id": "google",
+      "name": "Google (Gemini)",
+      "env": ["GOOGLE_AI_API_KEY", "GOOGLE_API_KEY"],
+      "uses": [
+        { "kind": "image", "key": "workspace", "tried": false, "evidence": "built 2026-11-17 from the Gemini API's image generation guide (generateContent); never called" },
+        { "kind": "video", "key": "workspace", "tried": false, "evidence": "built 2026-11-17 from the Gemini API's Omni guide (Interactions API); never called" },
+        { "kind": "text", "key": "workspace", "tried": false }
+      ],
+      "tried": false,
+      "terms": {
+        "summary": "For professional or business use, and for people who are 18 or older. Google's model refuses requests about recognizable people, and the service has restrictions in the European Economic Area.",
+        "links": [ { "title": "Gemini API Additional Terms of Service", "url": "https://ai.google.dev/gemini-api/terms" } ],
+        "source": "the provider's published terms, read 2026-11-16"
+      },
+      "priceList": null
+    },
+    {
+      "id": "berget",
+      "name": "Berget",
+      "env": ["BERGET_API_KEY"],
+      "uses": [ { "kind": "text", "key": "workspace", "tried": false, "evidence": "tried by Glimmer (2026-11-16), never by Flimmer" } ],
+      "tried": false,
+      "terms": {
+        "summary": "Berget AI runs open models in Stockholm. Its terms say it never stores the content of prompts or answers.",
+        "links": [ { "title": "Terms", "url": "https://berget.ai/en/terms" } ],
+        "source": "the providers' published documentation (Berget's terms §7, read 2026-11-16)"
+      },
+      "priceList": null
+    },
+    {
+      "id": "grunden",
+      "name": "Grunden",
+      "env": ["GRUNDEN_API_KEY"],
+      "uses": [ { "kind": "text", "key": "workspace", "tried": false } ],
+      "tried": false,
+      "terms": {
+        "summary": "Grunden AI runs open models in Sweden and says all processing happens there.",
+        "links": [ { "title": "Terms", "url": "https://grunden.ai/terms" } ],
+        "source": "the providers' published documentation (Grunden's documentation, read 2026-11-16)"
+      },
+      "priceList": null
+    },
+    {
+      "id": "hedra",
+      "name": "Hedra",
+      "env": ["HEDRA_API_KEY"],
+      "uses": [
+        { "kind": "portrait", "key": "workspace", "tried": false, "evidence": "built 2026-11-17 from Hedra's v3 API documentation (talking portraits: a picture and a sound to a film); never called" }
+      ],
+      "tried": false,
+      "terms": {
+        "summary": "Upload only pictures and sound of yourself: Hedra's rules forbid media of anyone else. Hedra gets a license to what you make with it. Your picture and sound are uploaded to Hedra for the job, and the upload expires after an hour.",
+        "links": [
+          { "title": "Terms of Use", "url": "https://www.hedra.com/terms" },
+          { "title": "Acceptable Use Policy", "url": "https://www.hedra.com/acceptable-use" }
+        ],
+        "source": "Hedra's Terms of Use (3.3) and Acceptable Use Policy, and its v3 files page, read 2026-11-16"
+      },
+      "priceList": null
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "env": [],
+      "uses": [ { "kind": "text", "key": "none", "tried": false } ],
+      "tried": false,
+      "local": true,
+      "evaluatedModels": [],
+      "terms": null,
+      "priceList": null
+    }
+  ],
+  "models": [
+    {
+      "provider": "fal", "id": "fal-ai/flux/dev", "kind": "image", "name": "FLUX Dev",
+      "description": "High quality general purpose model", "price": {"amount": 0.025, "currency": "USD", "per": "megapixel", "rule": "Your request will cost $0.025 per megapixel. Images are billed by rounding up to the nearest megapixel.", "roundUp": true, "source": {"url": "https://fal.ai/models/fal-ai/flux/dev", "date": "2026-11-19", "quote": "Your request will cost $0.025 per megapixel. Images are billed by rounding up to the nearest megapixel."}, "referencePictures": false}, "tried": false,
+      "limits": { "referenceImages": 1, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 }, { "label": "4:3", "width": 1152, "height": 896 },
+          { "label": "3:4", "width": 896, "height": 1152 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/flux/schnell", "kind": "image", "name": "FLUX Schnell",
+      "description": "Fast generation, good quality", "price": {"amount": 0.003, "currency": "USD", "per": "megapixel", "rule": "Your request will cost $0.003 per megapixel. Images are billed by rounding up to the nearest megapixel.", "roundUp": true, "source": {"url": "https://fal.ai/models/fal-ai/flux/schnell", "date": "2026-11-19", "quote": "Your request will cost $0.003 per megapixel. Images are billed by rounding up to the nearest megapixel."}}, "tried": false,
+      "limits": { "referenceImages": 0, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/flux-pro/v1.1", "kind": "image", "name": "FLUX Pro 1.1",
+      "description": "Best quality, professional grade", "price": {"amount": 0.04, "currency": "USD", "per": "megapixel", "rule": "Your request will cost $0.04 per megapixel. Images are billed by rounding up to the nearest megapixel.", "roundUp": true, "source": {"url": "https://fal.ai/models/fal-ai/flux-pro/v1.1", "date": "2026-11-19", "quote": "Your request will cost $0.04 per megapixel. Images are billed by rounding up to the nearest megapixel."}}, "tried": false,
+      "limits": { "referenceImages": 0, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 }, { "label": "4:3", "width": 1152, "height": 896 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/stable-diffusion-v35-large", "kind": "image", "name": "Stable Diffusion 3.5 Large",
+      "description": "SD 3.5 Large with excellent prompt following", "price": {"amount": 0.065, "currency": "USD", "per": "megapixel", "rule": "Your request will cost $0.065 per megapixel.", "source": {"url": "https://fal.ai/models/fal-ai/stable-diffusion-v35-large", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.065</span> <!-- -->per <!-- --> <!-- -->megapixel<!-- -->.</p>"}}, "tried": false,
+      "limits": { "referenceImages": 0, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": true,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/flux-pro/kontext", "kind": "image", "name": "FLUX Kontext Pro",
+      "description": "FLUX Kontext Pro - context-aware image generation", "price": {"amount": 0.04, "currency": "USD", "per": "image", "rule": "Fixed $0.04 cost per image edit", "referencePictures": true, "source": {"url": "https://fal.ai/models/fal-ai/flux-pro/kontext", "date": "2026-11-19", "quote": "Your request will cost $0.04 per image."}}, "tried": false,
+      "limits": { "referenceImages": 1, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/bytedance/seedream/v4/text-to-image", "kind": "image", "name": "Seedream V4",
+      "description": "ByteDance Seedream V4 - high quality text-to-image", "price": {"amount": 0.03, "currency": "USD", "per": "image", "rule": "Your request will cost $0.03 per image.", "source": {"url": "https://fal.ai/models/fal-ai/bytedance/seedream/v4/text-to-image", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.03</span> <!-- -->per <!-- --> <!-- -->image<!-- -->.</p>"}}, "tried": false,
+      "limits": { "referenceImages": 0, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/nano-banana", "kind": "image", "name": "Nano Banana",
+      "description": "Fast generation, competitive quality", "price": {"amount": 0.0398, "currency": "USD", "per": "image", "rule": "Each image costs $0.0398.", "referencePictures": false, "source": {"url": "https://fal.ai/models/fal-ai/nano-banana", "date": "2026-11-19", "quote": "<p>Each image costs <strong>$0.0398</strong>. For <strong>$1.00</strong>, you can generate <strong>25</strong> images.</p>"}}, "tried": false,
+      "limits": { "referenceImages": 4, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": true, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/qwen-image", "kind": "image", "name": "Qwen Image",
+      "description": "Qwen visual generation model", "price": {"amount": 0.02, "currency": "USD", "per": "megapixel", "rule": "Your request will cost $0.02 per megapixel. Images are billed by rounding up to the nearest megapixel.", "roundUp": true, "source": {"url": "https://fal.ai/models/fal-ai/qwen-image", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.02</span> <!-- -->per <!-- --> <!-- -->megapixel<!-- -->.</p></div><p>Images are billed by rounding up to the nearest megapixel.</p>"}}, "tried": false,
+      "limits": { "referenceImages": 0, "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": false, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "openrouter", "id": "google/gemini-2.5-flash-image", "kind": "image", "name": "Gemini 2.5 Flash Image",
+      "description": "Google Gemini 2.5 Flash Image through OpenRouter", "price": null, "priceUnknown": {"why": "OpenRouter's list prices it per token (in, out, and per image token out): billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://openrouter.ai/api/v1/models/google/gemini-2.5-flash-image/endpoints", "date": "2026-11-19", "quote": "\"prompt\": \"0.0000003\", \"completion\": \"0.0000025\", \"image\": \"0.0000003\", \"image_output\": \"0.00003\""}},
+      "tried": true, "evidence": "a real generation with this model from the Mac app on 2026-11-13",
+      "limits": { "referenceImages": 3, "maxWidth": 1024, "maxHeight": 1024, "supportsSeed": false, "supportsNegativePrompt": false,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "openai", "id": "gpt-image-2.6-flare", "kind": "image", "name": "GPT Image 2.6 Flare",
+      "description": "OpenAI's current picture model for fast everyday work; takes reference pictures", "price": null, "priceUnknown": {"why": "OpenAI's table prices it per 1M tokens and has no price per image (\"For image generation cost estimates, use the calculator in the image generation guide.\"): billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://developers.openai.com/api/docs/pricing", "date": "2026-11-19", "quote": "gpt-image-2.6-flare | Image | $8.00 | $30.00 | $2.00"}}, "tried": false,
+      "limits": { "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": false, "supportsNegativePrompt": false, "referenceImages": 8,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "3:2", "width": 1536, "height": 1024 },
+          { "label": "2:3", "width": 1024, "height": 1536 }, { "label": "16:9", "width": 1536, "height": 864 },
+          { "label": "9:16", "width": 864, "height": 1536 } ] }
+    },
+    {
+      "provider": "openai", "id": "gpt-image-2.6-sunburst", "kind": "image", "name": "GPT Image 2.6 Sunburst",
+      "description": "OpenAI's current picture model for detailed work and precise edits; takes reference pictures", "price": null, "priceUnknown": {"why": "As Flare: per 1M tokens, no price per image; billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://developers.openai.com/api/docs/pricing", "date": "2026-11-19", "quote": "gpt-image-2.6-sunburst | Image | $8.00 | $30.00 | $2.00"}}, "tried": false,
+      "limits": { "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": false, "supportsNegativePrompt": false, "referenceImages": 8,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "3:2", "width": 1536, "height": 1024 },
+          { "label": "2:3", "width": 1024, "height": 1536 }, { "label": "16:9", "width": 1536, "height": 864 },
+          { "label": "9:16", "width": 864, "height": 1536 } ] }
+    },
+    {
+      "provider": "google", "id": "gemini-nano-banana-2.1", "kind": "image", "name": "Nano Banana 2.1",
+      "description": "Google's current Gemini picture model, with Google's own key; takes reference pictures", "price": null, "priceUnknown": {"why": "Google bills it by tokens: the price per picture is the output tokens' price stated as an equivalent, and the prompt's and the reference pictures' input tokens come on top; billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://aistudio.google.com/docs/pricing", "date": "2026-11-19", "quote": "Equivalent to $0.0336 per 1K image"}}, "tried": false,
+      "limits": { "maxWidth": 2048, "maxHeight": 2048, "supportsSeed": false, "supportsNegativePrompt": false, "referenceImages": 8,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 }, { "label": "4:3", "width": 1152, "height": 896 },
+          { "label": "3:4", "width": 896, "height": 1152 } ] }
+    },
+    {
+      "provider": "google", "id": "gemini-3.1-flash-lite-image", "kind": "image", "name": "Nano Banana 2 Lite",
+      "description": "Google's fastest Gemini picture model, with Google's own key", "price": null, "priceUnknown": {"why": "As Nano Banana 2.1: output tokens stated as an equivalent per picture, input tokens on top; billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://aistudio.google.com/docs/pricing", "date": "2026-11-19", "quote": "Equivalent to $0.0336 per 1K resolution image"}}, "tried": false,
+      "limits": { "maxWidth": 1024, "maxHeight": 1024, "supportsSeed": false, "supportsNegativePrompt": false, "referenceImages": 3,
+        "dimensions": [
+          { "label": "1:1", "width": 1024, "height": 1024 }, { "label": "16:9", "width": 1344, "height": 768 },
+          { "label": "9:16", "width": 768, "height": 1344 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/kling-video/v2/master/image-to-video", "kind": "video", "name": "Kling Video 2 Master",
+      "description": "Kling Video 2 Master quality via Fal.ai", "price": {"amount": 1.4, "currency": "USD", "per": "clip", "rule": "For 5s video your request will cost $1.40. For every aditional second you will be charged $0.28.", "includedSeconds": 5, "extraPerSecond": 0.28, "source": {"url": "https://fal.ai/models/fal-ai/kling-video/v2/master/image-to-video", "date": "2026-11-19", "quote": "<p>For <strong>5s</strong> video your request will cost <strong>$1.40</strong>. For every aditional second you will be charged $0.28.</p>"}}, "tried": false,
+      "limits": { "imageRequired": true, "maxDuration": 10, "defaultDuration": 5, "durations": [5, 10], "supportsImageToVideo": true, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 1024, "height": 1024 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/veo3/image-to-video", "kind": "video", "name": "Google Veo 3",
+      "description": "Google Veo 3 - state of the art video generation via Fal.ai", "price": {"amount": 0.4, "currency": "USD", "per": "second", "rule": "For every second of video you generated, you will be charged $0.20 (audio off) or $0.40 (audio on).", "byAudio": {"off": 0.2, "on": 0.4}, "call": {"audio": true}, "source": {"url": "https://fal.ai/models/fal-ai/veo3/image-to-video", "date": "2026-11-19", "quote": "<p>For every second of video you generated, you will be charged <strong>$0.20</strong> (audio off) or <strong>$0.40</strong> (audio on). For example, a <strong>5s video</strong> with audio on will cost <strong>$2</strong>.</p>"}}, "tried": false,
+      "limits": { "imageRequired": true, "maxDuration": 8, "defaultDuration": 8, "durations": [4, 6, 8], "supportsImageToVideo": true, "supportsSeed": false, "audioChoice": true,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video", "kind": "video", "name": "Kling 2.5 Turbo Pro",
+      "description": "Kling 2.5 Turbo Pro - fast, high quality", "price": {"amount": 0.35, "currency": "USD", "per": "clip", "rule": "For 5s video your request will cost $0.35. For every additional second you will be charged $0.07.", "includedSeconds": 5, "extraPerSecond": 0.07, "source": {"url": "https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video", "date": "2026-11-19", "quote": "<p>For <strong>5s</strong> video your request will cost <strong>$0.35</strong>. For every additional second you will be charged <strong>$0.07.</strong></p>"}}, "tried": false,
+      "limits": { "imageRequired": true, "maxDuration": 10, "defaultDuration": 5, "durations": [5, 10], "supportsImageToVideo": true, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 1024, "height": 1024 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/wan-25-preview/text-to-video", "kind": "video", "name": "Wan 2.5",
+      "description": "Wan 2.5 text-to-video - affordable generation", "price": {"amount": 0.15, "currency": "USD", "per": "second", "rule": "Your request will cost $0.05 per second for 480p, $0.10 per second for 720p, $0.15 per second for 1080p.", "byResolution": {"480p": 0.05, "720p": 0.1, "1080p": 0.15}, "resolutionFromSize": true, "call": {"resolution": "1080p"}, "source": {"url": "https://fal.ai/models/fal-ai/wan-25-preview/text-to-video", "date": "2026-11-19", "quote": "<p>Your request will cost <strong>$0.05</strong> per second for <strong>480p</strong>, <strong>$0.10</strong> per second for <strong>720p</strong>, <strong>$0.15</strong> per second for <strong>1080p</strong>.</p>"}}, "tried": false,
+      "limits": { "maxDuration": 10, "defaultDuration": 5, "durations": [5, 10], "supportsImageToVideo": false, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 1024, "height": 1024 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/ovi/image-to-video", "kind": "video", "name": "Ovi",
+      "description": "Ovi image-to-video generation", "price": {"amount": 0.2, "currency": "USD", "per": "clip", "rule": "Your request will cost $0.2 per video.", "source": {"url": "https://fal.ai/models/fal-ai/ovi/image-to-video", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.2</span> <!-- -->per <!-- --> <!-- -->video<!-- -->.</p>"}}, "tried": false,
+      "limits": { "imageRequired": true, "fixedDuration": true, "maxDuration": 6, "defaultDuration": 5, "supportsImageToVideo": true, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 1024, "height": 1024 } ] }
+    },
+    {
+      "provider": "fal", "id": "fal-ai/kling-video/v1/standard/image-to-video", "kind": "video", "name": "Kling Video v1",
+      "description": "Kling image-to-video, high quality motion", "price": {"amount": 0.045, "currency": "USD", "per": "second", "rule": "Your request will cost $0.045 per second.", "source": {"url": "https://fal.ai/models/fal-ai/kling-video/v1/standard/image-to-video", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.045</span> <!-- -->per <!-- --> <!-- -->second<!-- -->.</p>"}}, "tried": false,
+      "limits": { "imageRequired": true, "maxDuration": 10, "defaultDuration": 5, "durations": [5, 10], "supportsImageToVideo": true, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 1024, "height": 1024 } ] }
+    },
+    {
+      "provider": "google", "id": "gemini-omni-1.2-flash", "kind": "video", "name": "Gemini Omni Flash",
+      "description": "Google's video model with sound, from text or a start picture, with Google's own key", "price": null, "priceUnknown": {"why": "Google bills it per output token of video; the page's price per second is an estimate (\"approximately\").", "source": {"url": "https://aistudio.google.com/docs/pricing", "date": "2026-11-19", "quote": "approximately $0.07 per second"}}, "tried": false,
+      "limits": { "maxDuration": 15, "minDuration": 3, "defaultDuration": 8, "supportsImageToVideo": true, "supportsSeed": false,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 } ] }
+    },
+    {
+      "provider": "hedra", "id": "hedra-character-3", "kind": "portrait", "name": "Hedra Character 3",
+      "description": "A talking portrait: a still picture and a sound make a film of the person speaking",
+      "price": {"amount": 0.05, "currency": "USD", "per": "second", "rule": "540p 2.5¢/second, 720p 5¢/second, 1080p 6.25¢/second.", "byResolution": {"540p": 0.025, "720p": 0.05, "1080p": 0.0625}, "call": {"resolution": "720p"}, "source": {"url": "https://www.hedra.com/develop/models/video/hedra-character-3", "date": "2026-11-19", "quote": "540p 2.5¢/second, 720p 5¢/second, 1080p 6.25¢/second."}},
+      "tried": false,
+      "limits": { "maxDuration": 600, "minDuration": 0.5,
+        "dimensions": [
+          { "label": "16:9", "width": 1280, "height": 720 }, { "label": "9:16", "width": 720, "height": 1280 },
+          { "label": "1:1", "width": 720, "height": 720 } ] }
+    },
+    { "provider": "fal", "id": "fal-ai/sync-lipsync", "kind": "lipsync", "name": "Sync Lipsync", "price": {"amount": 0.7, "currency": "USD", "per": "minute", "rule": "$0.70 per minute of video processed", "source": {"url": "https://fal.ai/models/fal-ai/sync-lipsync", "date": "2026-11-19", "quote": "<p>Your request<!-- --> <!-- --> <!-- -->will cost<!-- --> <span class=\"font-semibold text-content-strong\">$<!-- -->0.7</span> <!-- -->per <!-- --> <!-- -->minute<!-- -->.</p>"}}, "tried": false },
+    { "provider": "fal", "id": "fal-ai/sync-lipsync/v2", "kind": "lipsync", "name": "Sync Lipsync 2", "price": {"amount": 3, "currency": "USD", "per": "minute", "rule": "Your request will cost $3 per minute of video.", "source": {"url": "https://fal.ai/models/fal-ai/sync-lipsync/v2", "date": "2026-11-19", "quote": "<p>Your request will cost <strong>$3</strong> per minute of video.</p>"}}, "tried": false },
+    { "provider": "fal", "id": "fal-ai/latentsync", "kind": "lipsync", "name": "LatentSync", "price": {"amount": 0.2, "currency": "USD", "per": "clip", "rule": "Your request will cost $0.20 for videos up to 40 seconds. For longer videos, you will be charged $0.005 per second of output video.", "upToSeconds": 40, "thenPerSecond": 0.005, "source": {"url": "https://fal.ai/models/fal-ai/latentsync", "date": "2026-11-19", "quote": "<p>Your request will cost <strong>$0.20</strong> for videos up to 40 seconds. For longer videos, you will be charged <strong>$0.005</strong> per second of output video.</p>"}}, "tried": false },
+    {
+      "provider": "fal", "id": "fal-ai/esrgan", "kind": "upscale", "name": "ESRGAN", "price": null, "priceUnknown": {"why": "fal bills it per second of compute; how long a picture takes is not known before it is made.", "source": {"url": "https://fal.ai/models/fal-ai/esrgan", "date": "2026-11-19", "quote": "Your request will cost $0.00111 per compute second"}}, "tried": false,
+      "limits": { "scales": [2, 4] }
+    },
+    {
+      "provider": "elevenlabs", "id": "eleven_multilingual_v2", "kind": "voice", "name": "Eleven Multilingual v2",
+      "description": "Voice-over and radio plays", "price": {"amount": 0.08, "currency": "USD", "per": "1000 characters", "rule": "Text to Speech $0.08 per 1,000 characters (multilingual models)", "endpoint": "text-to-speech", "note": "The page's plan table has $0.08 under all six plans (Free / Pay as you go, Starter, Creator, Pro, Scale, Business) in the row for this model: v2 Multilingual, byte offset 307156 in the saved page, the six $0.08 at 308439–313418. ElevenLabs is offered only in local mode, on this Mac's own key.", "source": {"url": "https://elevenlabs.io/pricing/api", "date": "2026-11-19", "quote": "API usage is billed in US dollars, not credits. Text to Speech $0.08 per 1,000 characters (multilingual models) or $0.04 (Flash/Turbo)."}}, "tried": false
+    },
+    {
+      "provider": "elevenlabs", "id": "eleven_v4", "kind": "voice", "name": "Eleven v4",
+      "description": "ElevenLabs' newest voice model, through its Text to Dialogue API", "price": null, "priceUnknown": {"why": "billed through Text to Dialogue, which has no listed price: Flimmer sends Eleven v4 to POST /v1/text-to-dialogue (the route ElevenLabs documents for it), and the API page states its price for Text to Speech; Text to Dialogue is not on it.", "source": {"url": "https://elevenlabs.io/pricing/api", "date": "2026-11-19", "quote": "API usage is billed in US dollars, not credits. Text to Speech $0.08 per 1,000 characters (multilingual models) or $0.04 (Flash/Turbo)."}}, "tried": false,
+      "limits": { "maxCharactersPerRequest": 2000 }
+    },
+    {
+      "provider": "openrouter", "id": "google/gemini-2.5-flash", "kind": "text", "name": "Gemini 2.5 Flash",
+      "description": "Text, the Copilot, screenplay tools and picture analysis (the default)", "price": null, "priceUnknown": {"why": "OpenRouter's list prices it per token: billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://openrouter.ai/api/v1/models/google/gemini-2.5-flash/endpoints", "date": "2026-11-19", "quote": "\"prompt\": \"0.0000003\", \"completion\": \"0.0000025\""}}, "tried": false,
+      "roles": ["text", "vision"]
+    },
+    {
+      "provider": "openrouter", "id": "google/gemini-3.1-pro-preview", "kind": "text", "name": "Gemini 3.1 Pro Preview",
+      "description": "The Copilot's listening (sound in, text out)", "price": null, "priceUnknown": {"why": "OpenRouter's list prices it per token, and at another price when the prompt has 200 000 tokens or more: billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://openrouter.ai/api/v1/models/google/gemini-3.1-pro-preview/endpoints", "date": "2026-11-19", "quote": "\"min_prompt_tokens\": 200000, \"prompt\": \"0.000004\", \"completion\": \"0.000018\""}}, "tried": false,
+      "roles": ["listening"]
+    },
+    {
+      "provider": "openai", "id": "gpt-4o", "kind": "text", "name": "GPT-4o",
+      "description": "Text when the server runs on OpenAI (LLM_PROVIDER=openai, or no OpenRouter key)", "price": null, "priceUnknown": {"why": "OpenAI's table prices it per 1M tokens: billed by tokens, and how many tokens a call uses is not known before it is made.", "source": {"url": "https://developers.openai.com/api/docs/pricing", "date": "2026-11-19", "quote": "gpt-4o | $2.50 | $10.00 | $1.25"}}, "tried": false,
+      "roles": ["text"]
+    }
+  ]
+}
